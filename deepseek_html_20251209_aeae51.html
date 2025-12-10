@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Кнопка</title>
+    <!-- Подключаем шрифт Minecraft -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        /* Применяем шрифт Minecraft ко всем элементам */
+        * {
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        /* Увеличиваем межстрочный интервал для лучшей читаемости */
+        body, button, input {
+            line-height: 1.5;
+        }
+
+        /* Светлая тема (по умолчанию) */
+        body {
+            margin: 0;
+            background-color: #f0f0f0;
+            color: #333333;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 12px;
+        }
+
+        .dark-mode {
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+        }
+
+        /* Шапка с красной полосой */
+        .header {
+            background-color: #ff4444;
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark-mode .header {
+            background-color: #990000;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* Кнопки в шапке */
+        .theme-toggle, .profile-button {
+            background-color: rgba(255, 255, 255, 0.3);
+            border: 3px solid white;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 10px;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        /* Стиль для ников */
+        .profile-button.dev-user {
+            position: relative;
+            border-color: #ff4444;
+            animation: glow 2s infinite;
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px #ff4444; }
+            50% { box-shadow: 0 0 15px #ff4444; }
+            100% { box-shadow: 0 0 5px #ff4444; }
+        }
+
+        .profile-button.dev-user::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ff4444;
+            color: white;
+            font-size: 6px;
+            padding: 1px 3px;
+            border-radius: 3px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+
+        .dark-mode .theme-toggle, .dark-mode .profile-button {
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 3px solid #f0f0f0;
+            color: #f0f0f0;
+        }
+
+        .dark-mode .profile-button.dev-user {
+            border-color: #ff6666;
+        }
+
+        .theme-toggle:hover, .profile-button:hover {
+            background-color: white;
+            color: #ff4444;
+            transform: translateY(-2px);
+        }
+
+        .dark-mode .theme-toggle:hover, .dark-mode .profile-button:hover {
+            background-color: #f0f0f0;
+            color: #990000;
+        }
+
+        .theme-toggle:active, .profile-button:active {
+            transform: translateY(0);
+        }
+
+        .theme-icon {
+            font-size: 14px;
+            margin-right: 5px;
+        }
+
+        /* Основное содержимое */
+        .content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 60px);
+            padding: 20px;
+        }
+
+        /* Центр аккаунтов */
+        .accounts-center {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .accounts-center.active {
+            display: flex;
+        }
+
+        .accounts-title {
+            font-size: 20px;
+            color: #ff4444;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .dark-mode .accounts-title {
+            color: #ff6666;
+        }
+
+        .accounts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .account-card {
+            background-color: white;
+            border: 4px solid #ff4444;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .dark-mode .account-card {
+            background-color: #2a2a2a;
+            border-color: #ff6666;
+        }
+
+        .account-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .account-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #ff4444;
+            margin: 0 auto 10px;
+            background-size: cover;
+            background-position: center;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #999;
+        }
+
+        .dark-mode .account-avatar {
+            border-color: #ff6666;
+        }
+
+        .account-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .dark-mode .account-name {
+            color: #f0f0f0;
+        }
+
+        .account-email {
+            font-size: 8px;
+            color: #666;
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+
+        .dark-mode .account-email {
+            color: #aaa;
+        }
+
+        .account-date {
+            font-size: 7px;
+            color: #888;
+        }
+
+        .dark-mode .account-date {
+            color: #777;
+        }
+
+        .center-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .center-button {
+            padding: 8px 16px;
+            border-radius: 5px;
+            border: 3px solid;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .center-button.all {
+            background-color: #ff4444;
+            border-color: #ff4444;
+            color: white;
+        }
+
+        .center-button.all:hover {
+            background-color: #ff2222;
+        }
+
+        .center-button.back {
+            background-color: #2196F3;
+            border-color: #2196F3;
+            color: white;
+        }
+
+        .center-button.back:hover {
+            background-color: #1976D2;
+        }
+
+        /* Кнопка Telegram */
+        .telegram-button {
+            background-color: #ff4444;
+            color: white;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 8px;
+            border: 4px solid white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            display: inline-block;
+        }
+
+        .dark-mode .telegram-button {
+            background-color: #cc0000;
+            border: 4px solid #f0f0f0;
+        }
+
+        .telegram-button:hover {
+            background-color: #ff2222;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .dark-mode .telegram-button:hover {
+            background-color: #ff3333;
+        }
+
+        .telegram-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Модальные окна */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+            transform: translateY(-20px);
+            transition: transform 0.3s;
+            border: 4px solid #333;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .dark-mode .modal {
+            background-color: #2a2a2a;
+            color: #f0f0f0;
+            border: 4px solid #f0f0f0;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+
+        .dark-mode .modal-title {
+            color: #f0f0f0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 10px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 3px solid #aaa;
+            border-radius: 5px;
+            font-size: 12px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            background-color: white;
+            color: #333;
+        }
+
+        .dark-mode .form-input {
+            background-color: #3a3a3a;
+            border-color: #666;
+            color: #f0f0f0;
+        }
+
+        .form-input:focus {
+            border-color: #ff4444;
+            outline: none;
+            box-shadow: 0 0 5px rgba(255, 68, 68, 0.5);
+        }
+
+        .dark-mode .form-input:focus {
+            border-color: #ff6666;
+            box-shadow: 0 0 5px rgba(255, 102, 102, 0.5);
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 12px;
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid white;
+        }
+
+        .dark-mode .submit-button {
+            background-color: #cc0000;
+            border: 3px solid #f0f0f0;
+        }
+
+        .submit-button:hover {
+            background-color: #ff2222;
+            transform: translateY(-2px);
+        }
+
+        .dark-mode .submit-button:hover {
+            background-color: #ff3333;
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
+        }
+
+        /* Аватарка */
+        .avatar-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid #ff4444;
+            object-fit: cover;
+            margin-bottom: 10px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #999;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .dark-mode .avatar-preview {
+            background-color: #3a3a3a;
+            border-color: #ff6666;
+            color: #666;
+        }
+
+        .avatar-upload {
+            display: none;
+        }
+
+        .avatar-label {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 10px;
+            border: 3px solid #4CAF50;
+            transition: all 0.3s;
+        }
+
+        .avatar-label:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .avatar-label:active {
+            transform: translateY(0);
+        }
+
+        .file-info {
+            font-size: 8px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .dark-mode .file-info {
+            color: #aaa;
+        }
+
+        /* Сообщение об ошибке */
+        .error-message {
+            color: #f44336;
+            font-size: 10px;
+            text-align: center;
+            margin-top: 10px;
+            padding: 8px;
+            border: 2px solid #f44336;
+            border-radius: 5px;
+            background-color: rgba(244, 67, 54, 0.1);
+            display: none;
+        }
+
+        .dark-mode .error-message {
+            color: #ff6b6b;
+            border-color: #ff6b6b;
+            background-color: rgba(255, 107, 107, 0.1);
+        }
+
+        .error-message.active {
+            display: block;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        /* Информация о времени смены ника */
+        .nickname-info {
+            font-size: 8px;
+            color: #666;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .dark-mode .nickname-info {
+            color: #aaa;
+        }
+
+        .nickname-timer {
+            color: #ff9800;
+            font-weight: bold;
+        }
+
+        /* Кнопка выхода */
+        .logout-button {
+            background-color: transparent;
+            border: 3px solid #f44336;
+            color: #f44336;
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .dark-mode .logout-button {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .logout-button:hover {
+            background-color: #f44336;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .dark-mode .logout-button:hover {
+            background-color: #ff6b6b;
+            color: #1a1a1a;
+        }
+
+        /* Разделы */
+        .developer-section {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 3px dashed #888;
+        }
+
+        .dark-mode .developer-section {
+            border-top-color: #666;
+        }
+
+        .developer-button {
+            background-color: transparent;
+            border: 3px solid #4CAF50;
+            color: #4CAF50;
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .dark-mode .developer-button {
+            border-color: #66BB6A;
+            color: #66BB6A;
+        }
+
+        .developer-button:hover {
+            background-color: #4CAF50;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+        }
+
+        .dark-mode .developer-button:hover {
+            background-color: #66BB6A;
+            color: #1a1a1a;
+        }
+
+        .developer-button:active {
+            transform: translateY(0);
+        }
+
+        /* Стиль для Dev в нике (в формах и профиле) */
+        .dev-highlight {
+            color: #ff4444;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(255, 68, 68, 0.3);
+        }
+
+        .create-account {
+            text-align: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 3px solid #ddd;
+        }
+
+        .dark-mode .create-account {
+            border-top-color: #555;
+        }
+
+        .create-button, .back-button {
+            background-color: transparent;
+            border: 3px solid #ff4444;
+            color: #ff4444;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .dark-mode .create-button, .dark-mode .back-button {
+            border-color: #ff6666;
+            color: #ff6666;
+        }
+
+        .create-button:hover, .back-button:hover {
+            background-color: #ff4444;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .dark-mode .create-button:hover, .dark-mode .back-button:hover {
+            background-color: #ff6666;
+            color: #1a1a1a;
+        }
+
+        .create-button:active, .back-button:active {
+            transform: translateY(0);
+        }
+
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #333;
+            padding: 5px;
+            line-height: 1;
+        }
+
+        .dark-mode .close-button {
+            color: #f0f0f0;
+        }
+
+        .close-button:hover {
+            color: #ff4444;
+            transform: scale(1.2);
+        }
+
+        /* Панель разработчика */
+        .developer-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            border: 4px solid #4CAF50;
+            z-index: 1001;
+            display: none;
+        }
+
+        .developer-panel.active {
+            display: block;
+            animation: pixelAppear 0.3s forwards;
+        }
+
+        .dark-mode .developer-panel {
+            background-color: #1a1a1a;
+            border: 4px solid #66BB6A;
+        }
+
+        .developer-panel-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #4CAF50;
+        }
+
+        .dark-mode .developer-panel-title {
+            color: #66BB6A;
+        }
+
+        .developer-info {
+            font-size: 10px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        .developer-features {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 20px 0;
+        }
+
+        .developer-features li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .developer-features li:before {
+            content: '▶';
+            position: absolute;
+            left: 0;
+            color: #4CAF50;
+        }
+
+        .dark-mode .developer-features li:before {
+            color: #66BB6A;
+        }
+
+        .admin-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .admin-button {
+            padding: 8px 16px;
+            border-radius: 5px;
+            border: 3px solid;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .admin-button.reset {
+            background-color: #ff9800;
+            border-color: #ff9800;
+            color: white;
+        }
+
+        .admin-button.reset:hover {
+            background-color: #f57c00;
+        }
+
+        .admin-button.close {
+            background-color: #f44336;
+            border-color: #f44336;
+            color: white;
+        }
+
+        .admin-button.close:hover {
+            background-color: #d32f2f;
+        }
+
+        .admin-button.view {
+            background-color: #2196F3;
+            border-color: #2196F3;
+            color: white;
+        }
+
+        .admin-button.view:hover {
+            background-color: #1976D2;
+        }
+
+        .admin-button.dev {
+            background-color: #ff4444;
+            border-color: #ff4444;
+            color: white;
+        }
+
+        .admin-button.dev:hover {
+            background-color: #ff2222;
+        }
+
+        .admin-button.center {
+            background-color: #9C27B0;
+            border-color: #9C27B0;
+            color: white;
+        }
+
+        .admin-button.center:hover {
+            background-color: #7B1FA2;
+        }
+
+        @keyframes pixelAppear {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* Пиксельные эффекты для Minecraft стиля */
+        .header, .modal, .telegram-button, .theme-toggle, .profile-button, .submit-button, .create-button, .developer-button, .avatar-preview, .account-card {
+            image-rendering: pixelated;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .accounts-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                font-size: 10px;
+            }
+            
+            .logo {
+                font-size: 14px;
+            }
+            
+            .theme-toggle, .profile-button {
+                font-size: 8px;
+                padding: 5px 8px;
+            }
+            
+            .telegram-button {
+                font-size: 12px;
+                padding: 10px 20px;
+            }
+            
+            .modal {
+                padding: 20px;
+            }
+            
+            .modal-title {
+                font-size: 14px;
+            }
+            
+            .avatar-preview {
+                width: 80px;
+                height: 80px;
+                font-size: 30px;
+            }
+            
+            .accounts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .accounts-title {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка с красной полосой -->
+    <header class="header">
+        <div class="logo">Лилу</div>
+        <div class="header-buttons">
+            <button class="profile-button" id="profileButton">
+                ВОЙТИ
+            </button>
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">ТЕМНАЯ</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Основное содержимое -->
+    <main class="content">
+        <!-- Центр аккаунтов -->
+        <div class="accounts-center" id="accountsCenter">
+            <h2 class="accounts-title">🏢 ЦЕНТР АККАУНТОВ</h2>
+            <div class="center-controls">
+                <button class="center-button all" id="showAllAccounts">ВСЕ АККАУНТЫ</button>
+                <button class="center-button back" id="backToMain">НАЗАД</button>
+            </div>
+            <div class="accounts-grid" id="accountsGrid">
+                <!-- Аккаунты будут загружены здесь -->
+            </div>
+            <div class="accounts-info" id="accountsInfo" style="font-size: 10px; color: #666; text-align: center;">
+                Загружаем аккаунты...
+            </div>
+        </div>
+
+        <!-- Основной контент (кнопка Telegram) -->
+        <div id="mainContent">
+            <a href="https://t.me/lily_10015" target="_blank" class="telegram-button">
+                TELEGRAM
+            </a>
+        </div>
+    </main>
+
+    <!-- Модальное окно входа -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal">
+            <button class="close-button" id="closeLoginModal">&times;</button>
+            <h2 class="modal-title">ВХОД В АККАУНТ</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="loginEmail">ЭЛЕКТРОННАЯ ПОЧТА:</label>
+                    <input type="email" id="loginEmail" class="form-input" placeholder="example@mail.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="loginPassword">ПАРОЛЬ:</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required>
+                </div>
+                <div class="error-message" id="loginError">АККАУНТ НЕ СУЩЕСТВУЕТ</div>
+                <button type="submit" class="submit-button">ВОЙТИ</button>
+            </form>
+            <div class="create-account">
+                <p style="font-size: 10px; margin-bottom: 15px;">НЕТ АККАУНТА?</p>
+                <button class="create-button" id="showRegisterForm">СОЗДАТЬ АККАУНТ</button>
+            </div>
+            <div class="developer-section">
+                <p style="font-size: 8px; color: #888; margin-bottom: 5px;"></p>
+                <button class="developer-button" id="developerButton">ПАНЕЛЬ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно регистрации -->
+    <div class="modal-overlay" id="registerModal">
+        <div class="modal">
+            <button class="close-button" id="closeRegisterModal">&times;</button>
+            <h2 class="modal-title">СОЗДАНИЕ АККАУНТА</h2>
+            <form id="registerForm">
+                <div class="avatar-section">
+                    <div class="avatar-preview" id="avatarPreview">👤</div>
+                    <input type="file" id="avatarUpload" class="avatar-upload" accept=".jpg,.jpeg,.png,.gif">
+                    <label for="avatarUpload" class="avatar-label">ВЫБРАТЬ АВАТАРКУ</label>
+                    <p class="file-info">PNG, JPG (МАКС. 2MB)</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="registerNickname">НИКНЕЙМ:</label>
+                    <input type="text" id="registerNickname" class="form-input" placeholder="Например: Player" required maxlength="20">
+                    <div class="nickname-info">
+                        ⚠️ НИК МОЖНО МЕНЯТЬ 1 РАЗ В 7 ДНЕЙ<br>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="registerEmail">ЭЛЕКТРОННАЯ ПОЧТА:</label>
+                    <input type="email" id="registerEmail" class="form-input" placeholder="example@mail.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="registerPassword">ПАРОЛЬ:</label>
+                    <input type="password" id="registerPassword" class="form-input" placeholder="Не менее 6 символов" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="registerConfirmPassword">ПОДТВЕРДИТЕ ПАРОЛЬ:</label>
+                    <input type="password" id="registerConfirmPassword" class="form-input" placeholder="Повторите пароль" required>
+                </div>
+                <div class="error-message" id="registerError"></div>
+                <button type="submit" class="submit-button">СОЗДАТЬ АККАУНТ</button>
+            </form>
+            <div class="create-account">
+                <p style="font-size: 10px; margin-bottom: 15px;">УЖЕ ЕСТЬ АККАУНТ?</p>
+                <button class="back-button" id="showLoginForm">НАЗАД К ВХОДУ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно профиля -->
+    <div class="modal-overlay" id="profileModal">
+        <div class="modal">
+            <button class="close-button" id="closeProfileModal">&times;</button>
+            <h2 class="modal-title">РЕДАКТИРОВАНИЕ ПРОФИЛЯ</h2>
+            <div class="avatar-section">
+                <div class="avatar-preview" id="profileAvatarPreview">👤</div>
+                <input type="file" id="profileAvatarUpload" class="avatar-upload" accept=".jpg,.jpeg,.png,.gif">
+                <label for="profileAvatarUpload" class="avatar-label">СМЕНИТЬ АВАТАРКУ</label>
+                <p class="file-info">PNG, JPG (МАКС. 2MB)</p>
+            </div>
+            <form id="profileForm">
+                <div class="form-group">
+                    <label class="form-label" for="profileNickname">НИКНЕЙМ:</label>
+                    <input type="text" id="profileNickname" class="form-input" placeholder="Ваш никнейм" required maxlength="20">
+                    <div class="nickname-info" id="nicknameTimerInfo">
+                        <span id="nicknameTimerText">Вы сможете сменить ник через: <span class="nickname-timer" id="nicknameTimer">7 дней 0 часов</span></span><br>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="profileEmail">ЭЛЕКТРОННАЯ ПОЧТА:</label>
+                    <input type="email" id="profileEmail" class="form-input" placeholder="Ваша почта" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="profileNewPassword">НОВЫЙ ПАРОЛЬ (ОСТАВЬТЕ ПУСТЫМ, ЕСЛИ НЕ МЕНЯЕТЕ):</label>
+                    <input type="password" id="profileNewPassword" class="form-input" placeholder="Новый пароль">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="profileCurrentPassword">ТЕКУЩИЙ ПАРОЛЬ (ДЛЯ ПОДТВЕРЖДЕНИЯ):</label>
+                    <input type="password" id="profileCurrentPassword" class="form-input" placeholder="Текущий пароль" required>
+                </div>
+                <div class="error-message" id="profileError"></div>
+                <button type="submit" class="submit-button">СОХРАНИТЬ ИЗМЕНЕНИЯ</button>
+            </form>
+            <div class="create-account">
+                <p style="font-size: 10px; margin-bottom: 15px;">ИНФОРМАЦИЯ О ПРОФИЛЕ</p>
+                <div style="font-size: 9px; text-align: left; margin-bottom: 15px; padding: 10px; background: rgba(0,0,0,0.05); border-radius: 5px;">
+                    <p>📅 Дата регистрации: <span id="profileRegDate">-</span></p>
+                    <p>🕒 Последний вход: <span id="profileLastLogin">-</span></p>
+                    <p>✏️ Последняя смена ника: <span id="profileLastNicknameChange">-</span></p>
+                </div>
+                <button class="logout-button" id="logoutButton">ВЫЙТИ ИЗ АККАУНТА</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель разработчика -->
+    <div class="developer-panel" id="developerPanel">
+        <h2 class="developer-panel-title">👨‍💻 ПАНЕЛЬ</h2>
+        <div class="developer-info">
+            <p>Версия: 1.4.0</p>
+            <p>Создатель: Lily</p>
+            <p>Telegram: @lily_10015</p>
+            <p>Зарегистрировано аккаунтов: <span id="accountsCount">0</span></p>
+        </div>
+        <ul class="developer-features">
+            <li>Центр аккаунтов для просмотра всех пользователей</li>
+            <li>Ограничение смены ника: 7 дней</li>
+            <li>Специальные возможности</li>
+        </ul>
+        <div class="admin-controls">
+            <button class="admin-button center" id="openAccountsCenter">ЦЕНТР АККАУНТОВ</button>
+            <button class="admin-button reset" id="resetButton">СБРОС ВСЕГО</button>
+            <button class="admin-button close" id="closeDevPanel">ЗАКРЫТЬ</button>
+        </div>
+    </div>
+
+    <script>
+        // Система аккаунтов
+        class AccountSystem {
+            constructor() {
+                this.accountsKey = 'minecraft_accounts_v4';
+                this.currentUserKey = 'current_user_v4';
+                this.loadAccounts();
+            }
+
+            loadAccounts() {
+                if (!isLocalStorageSupported()) {
+                    this.accounts = [];
+                    return;
+                }
+                
+                const saved = localStorage.getItem(this.accountsKey);
+                this.accounts = saved ? JSON.parse(saved) : [];
+                this.updateAccountsCount();
+            }
+
+            saveAccounts() {
+                if (isLocalStorageSupported()) {
+                    localStorage.setItem(this.accountsKey, JSON.stringify(this.accounts));
+                    this.updateAccountsCount();
+                }
+            }
+
+            updateAccountsCount() {
+                const countElement = document.getElementById('accountsCount');
+                if (countElement) {
+                    countElement.textContent = this.accounts.length;
+                }
+            }
+
+            registerAccount(nickname, email, password, avatarData = null) {
+                // Проверяем, существует ли уже аккаунт с такой почтой
+                if (this.accounts.some(acc => acc.email === email)) {
+                    return { success: false, message: 'Аккаунт с этой почтой уже существует' };
+                }
+
+                // Проверяем, существует ли уже аккаунт с таким ником
+                if (this.accounts.some(acc => acc.nickname === nickname)) {
+                    return { success: false, message: 'Этот никнейм уже занят' };
+                }
+
+                // Создаем новый аккаунт
+                const now = new Date().toISOString();
+                const newAccount = {
+                    id: Date.now().toString(),
+                    nickname: nickname,
+                    email: email,
+                    password: password,
+                    avatar: avatarData,
+                    createdAt: now,
+                    lastLogin: now,
+                    lastNicknameChange: now,
+                    nicknameChangeDate: now,
+                    avatarChanges: 0,
+                    passwordChanges: 0,
+                };
+
+                this.accounts.push(newAccount);
+                this.saveAccounts();
+                
+                // Автоматически входим в новый аккаунт
+                this.login(email, password);
+                
+                return { success: true, account: newAccount };
+            }
+
+            login(email, password) {
+                const account = this.accounts.find(acc => 
+                    acc.email === email && acc.password === password
+                );
+
+                if (account) {
+                    // Обновляем время последнего входа
+                    account.lastLogin = new Date().toISOString();
+                    this.saveAccounts();
+                    
+                    // Сохраняем текущего пользователя
+                    if (isLocalStorageSupported()) {
+                        localStorage.setItem(this.currentUserKey, JSON.stringify({
+                            id: account.id,
+                            nickname: account.nickname,
+                            email: account.email,
+                            avatar: account.avatar,
+                        }));
+                    }
+                    
+                    return { success: true, account: account };
+                }
+                
+                return { success: false, message: 'Неверная почта или пароль' };
+            }
+
+            updateProfile(userId, updates, currentPassword) {
+                const account = this.accounts.find(acc => acc.id === userId);
+                
+                if (!account) {
+                    return { success: false, message: 'Аккаунт не найден' };
+                }
+
+                // Проверяем текущий пароль
+                if (account.password !== currentPassword) {
+                    return { success: false, message: 'Неверный текущий пароль' };
+                }
+
+                let changesMade = false;
+
+                // Обновляем никнейм (с проверкой ограничения)
+                if (updates.nickname && updates.nickname !== account.nickname) {
+                    // Проверяем, занят ли новый никнейм
+                    if (this.accounts.some(acc => acc.nickname === updates.nickname && acc.id !== userId)) {
+                        return { success: false, message: 'Этот никнейм уже занят' };
+                    }
+
+                    // Проверяем ограничение на смену ника (7 дней)
+                    const lastChange = new Date(account.nicknameChangeDate);
+                    const now = new Date();
+                    const daysSinceChange = Math.floor((now - lastChange) / (1000 * 60 * 60 * 24));
+
+                    if (daysSinceChange < 7) {
+                        const daysLeft = 7 - daysSinceChange;
+                        return { 
+                            success: false, 
+                            message: `Следующая смена ника доступна через ${daysLeft} дней` 
+                        };
+                    }
+                    
+                    // Обновляем никнейм
+                    account.nickname = updates.nickname;
+                    account.nicknameChangeDate = now.toISOString();
+                    account.lastNicknameChange = now.toISOString();
+                    changesMade = true;
+                }
+
+                // Обновляем аватарку
+                if (updates.avatar !== undefined) {
+                    account.avatar = updates.avatar;
+                    account.avatarChanges = (account.avatarChanges || 0) + 1;
+                    changesMade = true;
+                }
+
+                // Обновляем пароль
+                if (updates.password) {
+                    account.password = updates.password;
+                    account.passwordChanges = (account.passwordChanges || 0) + 1;
+                    changesMade = true;
+                }
+
+                if (changesMade) {
+                    this.saveAccounts();
+                    
+                    // Обновляем текущего пользователя в localStorage
+                    const currentUser = this.getCurrentUser();
+                    if (currentUser && currentUser.id === userId) {
+                        if (updates.nickname) currentUser.nickname = updates.nickname;
+                        if (updates.avatar !== undefined) currentUser.avatar = updates.avatar;
+                        localStorage.setItem(this.currentUserKey, JSON.stringify(currentUser));
+                    }
+                    
+                    return { success: true, account: account };
+                } else {
+                    return { success: false, message: 'Нет изменений для сохранения' };
+                }
+            }
+
+            getDaysUntilNicknameChange(userId) {
+                const account = this.accounts.find(acc => acc.id === userId);
+                if (!account) return 7;
+
+                const lastChange = new Date(account.nicknameChangeDate);
+                const now = new Date();
+                const daysSinceChange = Math.floor((now - lastChange) / (1000 * 60 * 60 * 24));
+                
+                return Math.max(0, 7 - daysSinceChange);
+            }
+
+            getNicknameChangeTimer(userId) {
+                const account = this.accounts.find(acc => acc.id === userId);
+                if (!account) return { days: 0, hours: 0, minutes: 0, canChange: true };
+
+                const lastChange = new Date(account.nicknameChangeDate);
+                const now = new Date();
+                const timeDiff = now - lastChange;
+                
+                const daysPassed = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+                const canChange = daysPassed >= 7;
+                
+                if (canChange) {
+                    return { days: 0, hours: 0, minutes: 0, canChange: true };
+                }
+                
+                const daysLeft = 7 - daysPassed - 1;
+                const hoursPassedToday = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const hoursLeft = 24 - hoursPassedToday - 1;
+                const minutesPassedThisHour = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+                const minutesLeft = 60 - minutesPassedThisHour;
+                
+                return { 
+                    days: daysLeft, 
+                    hours: hoursLeft, 
+                    minutes: minutesLeft, 
+                    canChange: false 
+                };
+            }
+
+            accountExists(email) {
+                return this.accounts.some(acc => acc.email === email);
+            }
+
+            getCurrentUser() {
+                if (!isLocalStorageSupported()) return null;
+                
+                const saved = localStorage.getItem(this.currentUserKey);
+                if (!saved) return null;
+                
+                const user = JSON.parse(saved);
+                return user;
+            }
+
+            getAccountById(id) {
+                return this.accounts.find(acc => acc.id === id);
+            }
+
+            logout() {
+                if (isLocalStorageSupported()) {
+                    localStorage.removeItem(this.currentUserKey);
+                }
+            }
+
+            getAllAccounts() {
+                return [...this.accounts].sort((a, b) => 
+                    new Date(b.createdAt) - new Date(a.createdAt)
+                );
+            }
+
+            clearAllAccounts() {
+                this.accounts = [];
+                this.saveAccounts();
+                this.logout();
+            }
+        }
+
+        // Проверяем, поддерживает ли браузер localStorage
+        function isLocalStorageSupported() {
+            try {
+                return 'localStorage' in window && window.localStorage !== null;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // Инициализация системы аккаунтов
+        const accountSystem = new AccountSystem();
+
+        // Получаем элементы
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.querySelector('.theme-icon');
+        const themeText = document.querySelector('.theme-text');
+        const body = document.body;
+        const profileButton = document.getElementById('profileButton');
+        const loginModal = document.getElementById('loginModal');
+        const registerModal = document.getElementById('registerModal');
+        const profileModal = document.getElementById('profileModal');
+        const closeLoginModal = document.getElementById('closeLoginModal');
+        const closeRegisterModal = document.getElementById('closeRegisterModal');
+        const closeProfileModal = document.getElementById('closeProfileModal');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const profileForm = document.getElementById('profileForm');
+        const showRegisterFormBtn = document.getElementById('showRegisterForm');
+        const showLoginFormBtn = document.getElementById('showLoginForm');
+        const developerButton = document.getElementById('developerButton');
+        const developerPanel = document.getElementById('developerPanel');
+        const closeDevPanel = document.getElementById('closeDevPanel');
+        const resetButton = document.getElementById('resetButton');
+        const logoutButton = document.getElementById('logoutButton');
+        const loginError = document.getElementById('loginError');
+        const registerError = document.getElementById('registerError');
+        const profileError = document.getElementById('profileError');
+        const avatarUpload = document.getElementById('avatarUpload');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const profileAvatarUpload = document.getElementById('profileAvatarUpload');
+        const profileAvatarPreview = document.getElementById('profileAvatarPreview');
+        const nicknameTimer = document.getElementById('nicknameTimer');
+        const nicknameTimerText = document.getElementById('nicknameTimerText');
+        const nicknameTimerInfo = document.getElementById('nicknameTimerInfo');
+        const profileRegDate = document.getElementById('profileRegDate');
+        const profileLastLogin = document.getElementById('profileLastLogin');
+        const profileLastNicknameChange = document.getElementById('profileLastNicknameChange');
+
+        // Центр аккаунтов
+        const accountsCenter = document.getElementById('accountsCenter');
+        const mainContent = document.getElementById('mainContent');
+        const accountsGrid = document.getElementById('accountsGrid');
+        const accountsInfo = document.getElementById('accountsInfo');
+        const showAllAccountsBtn = document.getElementById('showAllAccounts');
+        const backToMainBtn = document.getElementById('backToMain');
+        const openAccountsCenterBtn = document.getElementById('openAccountsCenter');
+
+        let selectedAvatar = null;
+        let selectedProfileAvatar = null;
+        let nicknameTimerInterval = null;
+
+        // Функция для переключения темы
+        function toggleTheme() {
+            body.classList.toggle('dark-mode');
+            
+            if (body.classList.contains('dark-mode')) {
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'СВЕТЛАЯ';
+                
+                if (isLocalStorageSupported()) {
+                    localStorage.setItem('theme', 'dark');
+                }
+            } else {
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'ТЕМНАЯ';
+                
+                if (isLocalStorageSupported()) {
+                    localStorage.setItem('theme', 'light');
+                }
+            }
+        }
+
+        // Функция для загрузки сохраненной темы
+        function loadSavedTheme() {
+            if (!isLocalStorageSupported()) return;
+            
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                body.classList.add('dark-mode');
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'СВЕТЛАЯ';
+            }
+        }
+
+        // Функции для управления модальными окнами
+        function openLoginModal() {
+            closeAllModals();
+            loginModal.classList.add('active');
+            loginForm.reset();
+            loginError.classList.remove('active');
+            document.getElementById('loginEmail').focus();
+        }
+
+        function openRegisterModal() {
+            closeAllModals();
+            registerModal.classList.add('active');
+            registerForm.reset();
+            registerError.classList.remove('active');
+            selectedAvatar = null;
+            avatarPreview.innerHTML = '👤';
+            avatarPreview.style.backgroundImage = '';
+            document.getElementById('registerNickname').focus();
+        }
+
+        function openProfileModal() {
+            closeAllModals();
+            const currentUser = accountSystem.getCurrentUser();
+            
+            if (!currentUser) {
+                openLoginModal();
+                return;
+            }
+            
+            const account = accountSystem.getAccountById(currentUser.id);
+            if (!account) {
+                accountSystem.logout();
+                updateProfileButton();
+                openLoginModal();
+                return;
+            }
+            
+            // Заполняем данные профиля
+            document.getElementById('profileNickname').value = account.nickname;
+            document.getElementById('profileEmail').value = account.email;
+            document.getElementById('profileCurrentPassword').value = '';
+            document.getElementById('profileNewPassword').value = '';
+            
+            // Настраиваем аватарку
+            if (account.avatar) {
+                profileAvatarPreview.style.backgroundImage = `url(${account.avatar})`;
+                profileAvatarPreview.innerHTML = '';
+            } else {
+                profileAvatarPreview.style.backgroundImage = '';
+                profileAvatarPreview.innerHTML = '👤';
+            }
+            
+            // Заполняем информацию о профиле
+            profileRegDate.textContent = formatDate(account.createdAt);
+            profileLastLogin.textContent = formatDate(account.lastLogin);
+            profileLastNicknameChange.textContent = formatDate(account.lastNicknameChange);
+            
+            // Обновляем таймер смены ника
+            updateNicknameTimer(account.id);
+            
+            // Запускаем обновление таймера каждую минуту
+            if (nicknameTimerInterval) {
+                clearInterval(nicknameTimerInterval);
+            }
+            nicknameTimerInterval = setInterval(() => updateNicknameTimer(account.id), 60000);
+            
+            profileModal.classList.add('active');
+            profileError.classList.remove('active');
+        }
+
+        function closeAllModals() {
+            loginModal.classList.remove('active');
+            registerModal.classList.remove('active');
+            profileModal.classList.remove('active');
+            developerPanel.classList.remove('active');
+            
+            if (nicknameTimerInterval) {
+                clearInterval(nicknameTimerInterval);
+                nicknameTimerInterval = null;
+            }
+        }
+
+        // Форматирование даты
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ru-RU') + ' ' + date.toLocaleTimeString('ru-RU', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        // Обновление таймер смены ника
+        function updateNicknameTimer(userId) {
+            const timer = accountSystem.getNicknameChangeTimer(userId);
+            
+            if (timer.canChange) {
+                nicknameTimer.textContent = 'МОЖНО СМЕНИТЬ!';
+                nicknameTimer.style.color = '#4CAF50';
+                nicknameTimerText.textContent = 'Ник можно сменить сейчас!';
+            } else {
+                nicknameTimer.textContent = `${timer.days}д ${timer.hours}ч ${timer.minutes}м`;
+                nicknameTimer.style.color = '#ff9800';
+                nicknameTimerText.textContent = `Вы сможете сменить ник через:`;
+            }
+        }
+
+        // Обработка загрузки аватарки (регистрация)
+        avatarUpload.addEventListener('change', function(e) {
+            handleAvatarUpload(e, false);
+        });
+
+        // Обработка загрузки аватарки (профиль)
+        profileAvatarUpload.addEventListener('change', function(e) {
+            handleAvatarUpload(e, true);
+        });
+
+        function handleAvatarUpload(e, isProfile) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Проверяем тип файла
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            if (!validTypes.includes(file.type)) {
+                showError(isProfile ? profileError : registerError, 'Только JPG, PNG или GIF файлы!');
+                return;
+            }
+
+            // Проверяем размер файла (макс 2MB)
+            if (file.size > 2 * 1024 * 1024) {
+                showError(isProfile ? profileError : registerError, 'Файл слишком большой! Макс. 2MB');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (isProfile) {
+                    profileAvatarPreview.style.backgroundImage = `url(${e.target.result})`;
+                    profileAvatarPreview.innerHTML = '';
+                    selectedProfileAvatar = e.target.result;
+                } else {
+                    avatarPreview.style.backgroundImage = `url(${e.target.result})`;
+                    avatarPreview.innerHTML = '';
+                    selectedAvatar = e.target.result;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Функции для отображения ошибок
+        function showLoginError(message = 'АККАУНТ НЕ СУЩЕСТВУЕТ') {
+            loginError.textContent = message;
+            loginError.classList.add('active');
+        }
+
+        function showRegisterError(message) {
+            registerError.textContent = message;
+            registerError.classList.add('active');
+        }
+
+        function showProfileError(message) {
+            profileError.textContent = message;
+            profileError.classList.add('active');
+        }
+
+        function showError(element, message) {
+            element.textContent = message;
+            element.classList.add('active');
+            setTimeout(() => element.classList.remove('active'), 3000);
+        }
+
+        // Обновление кнопки профиля
+        function updateProfileButton() {
+            const currentUser = accountSystem.getCurrentUser();
+            if (currentUser) {
+                let displayName = currentUser.nickname.toUpperCase();
+                profileButton.innerHTML = displayName;
+            } else {
+                profileButton.textContent = 'ВОЙТИ';
+            }
+        }
+
+        // Обработчик регистрации
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nickname = document.getElementById('registerNickname').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+
+            // Валидация
+            if (!nickname) {
+                showRegisterError('ВВЕДИТЕ НИКНЕЙМ!');
+                return;
+            }
+
+            if (nickname.length < 3) {
+                showRegisterError('НИКНЕЙМ СЛИШКОМ КОРОТКИЙ!');
+                return;
+            }
+
+            if (!email) {
+                showRegisterError('ВВЕДИТЕ ПОЧТУ!');
+                return;
+            }
+
+            if (!password) {
+                showRegisterError('ВВЕДИТЕ ПАРОЛЬ!');
+                return;
+            }
+
+            if (password.length < 6) {
+                showRegisterError('ПАРОЛЬ СЛИШКОМ КОРОТКИЙ!');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showRegisterError('ПАРОЛИ НЕ СОВПАДАЮТ!');
+                return;
+            }
+
+            // Регистрируем аккаунт
+            const result = accountSystem.registerAccount(nickname, email, password, selectedAvatar);
+            
+            if (result.success) {
+                alert(`╔══════════════════════╗\n║ АККАУНТ СОЗДАН!     ║\n╠══════════════════════╣\n║ Ник: ${nickname.padEnd(15)}║\n║ Почта: ${email.substring(0, 13).padEnd(13)}║\n║ ${'Пользователь'.padEnd(20)}║\n╚══════════════════════╝`);
+                closeAllModals();
+                updateProfileButton();
+            } else {
+                showRegisterError(result.message.toUpperCase());
+            }
+        });
+
+        // Обработчик входа
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            // Проверяем существование аккаунта
+            if (!accountSystem.accountExists(email)) {
+                showLoginError('АККАУНТ НЕ СУЩЕСТВУЕТ');
+                return;
+            }
+
+            // Пытаемся войти
+            const result = accountSystem.login(email, password);
+            
+            if (result.success) {
+                alert(`╔══════════════════════╗\n║ ВХОД ВЫПОЛНЕН!      ║\n╠══════════════════════╣\n║ Добро пожаловать!   ║\n║ ${result.account.nickname.padEnd(18)}║\n║ ${'Пользователь'.padEnd(20)}║\n╚══════════════════════╝`);
+                closeAllModals();
+                updateProfileButton();
+            } else {
+                showLoginError('НЕВЕРНЫЙ ПАРОЛЬ');
+            }
+        });
+
+        // Обработчик сохранения профиля
+        profileForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const currentUser = accountSystem.getCurrentUser();
+            if (!currentUser) {
+                showProfileError('СЕССИЯ ИСТЕКЛА. ВОЙДИТЕ СНОВА.');
+                return;
+            }
+
+            const nickname = document.getElementById('profileNickname').value.trim();
+            const newPassword = document.getElementById('profileNewPassword').value;
+            const currentPassword = document.getElementById('profileCurrentPassword').value;
+
+            if (!currentPassword) {
+                showProfileError('ВВЕДИТЕ ТЕКУЩИЙ ПАРОЛЬ ДЛЯ ПОДТВЕРЖДЕНИЯ!');
+                return;
+            }
+
+            // Подготавливаем обновления
+            const updates = {};
+            if (nickname) updates.nickname = nickname;
+            if (newPassword) updates.password = newPassword;
+            if (selectedProfileAvatar !== null) updates.avatar = selectedProfileAvatar;
+
+            // Если нет изменений
+            if (Object.keys(updates).length === 0) {
+                showProfileError('НЕТ ИЗМЕНЕНИЙ ДЛЯ СОХРАНЕНИЯ!');
+                return;
+            }
+
+            // Обновляем профиль
+            const result = accountSystem.updateProfile(currentUser.id, updates, currentPassword);
+            
+            if (result.success) {
+                alert(`╔══════════════════════╗\n║ ПРОФИЛЬ ОБНОВЛЕН!   ║\n╠══════════════════════╣\n║ Изменения сохранены ║\n║ Успешно!${''.padEnd(14)}║\n╚══════════════════════╝`);
+                updateProfileButton();
+                
+                // Обновляем данные в форме
+                const account = accountSystem.getAccountById(currentUser.id);
+                if (account) {
+                    profileLastNicknameChange.textContent = formatDate(account.lastNicknameChange);
+                    updateNicknameTimer(account.id);
+                }
+                
+                // Сбрасываем поля пароля
+                document.getElementById('profileNewPassword').value = '';
+                document.getElementById('profileCurrentPassword').value = '';
+                selectedProfileAvatar = null;
+            } else {
+                showProfileError(result.message.toUpperCase());
+            }
+        });
+
+        // Обработчик выхода
+        logoutButton.addEventListener('click', function() {
+            if (confirm('╔══════════════════════╗\n║ ВЫЙТИ ИЗ АККАУНТА?  ║\n╠══════════════════════╣\n║ Вы уверены, что     ║\n║ хотите выйти?       ║\n╚══════════════════════╝')) {
+                accountSystem.logout();
+                closeAllModals();
+                updateProfileButton();
+                alert('╔══════════════════════╗\n║ ВЫ ВЫШЛИ ИЗ АККАУНТА║\n╚══════════════════════╝');
+            }
+        });
+
+        // Проверка существования аккаунта при вводе почты
+        document.getElementById('loginEmail').addEventListener('blur', function() {
+            const email = this.value.trim();
+            if (email && !accountSystem.accountExists(email)) {
+                showLoginError('АККАУНТ НЕ СУЩЕСТВУЕТ');
+            } else {
+                loginError.classList.remove('active');
+            }
+        });
+
+        // Обработчик клика по кнопке профиля
+        profileButton.addEventListener('click', function() {
+            const currentUser = accountSystem.getCurrentUser();
+            if (currentUser) {
+                openProfileModal();
+            } else {
+                openLoginModal();
+            }
+        });
+
+        // Панель разработчика
+        function openDeveloperPanel() {
+            const currentUser = accountSystem.getCurrentUser();
+            
+            if (!currentUser) {
+                alert('╔══════════════════════╗\n║ ВОЙДИТЕ В АККАУНТ!  ║\n╠══════════════════════╣\n║ Чтобы открыть панель║\n║ необходимо войти    ║\n╚══════════════════════╝');
+                openLoginModal();
+                return;
+            }
+            
+            closeAllModals();
+            developerPanel.classList.add('active');
+        }
+
+        function closeDeveloperPanel() {
+            developerPanel.classList.remove('active');
+        }
+
+        // Функция сброса всех данных
+        function resetAllData() {
+            if (confirm('╔══════════════════════════╗\n║ СБРОСИТЬ ВСЕ ДАННЫЕ?   ║\n╠══════════════════════════╣\n║ > Все аккаунты удалятся ║\n║ > Настройки сбросятся   ║\n║ > Это действие необратимо║\n╚══════════════════════════╝')) {
+                accountSystem.clearAllAccounts();
+                if (isLocalStorageSupported()) {
+                    localStorage.clear();
+                }
+                body.classList.remove('dark-mode');
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'ТЕМНАЯ';
+                profileButton.textContent = 'ВОЙТИ';
+                alert('╔══════════════════════╗\n║ ВСЕ ДАННЫЕ СБРОШЕНЫ ║\n╚══════════════════════╝');
+                closeDeveloperPanel();
+            }
+        }
+
+        // Функции для центра аккаунтов
+        function openAccountsCenter() {
+            const currentUser = accountSystem.getCurrentUser();
+            
+            if (!currentUser) {
+                alert('╔══════════════════════╗\n║ ВОЙДИТЕ В АККАУНТ!  ║\n╠══════════════════════╣\n║ Чтобы просмотреть   ║\n║ центр аккаунтов     ║\n╚══════════════════════╝');
+                openLoginModal();
+                return;
+            }
+            
+            closeAllModals();
+            mainContent.style.display = 'none';
+            accountsCenter.classList.add('active');
+            loadAllAccounts();
+        }
+
+        function closeAccountsCenter() {
+            accountsCenter.classList.remove('active');
+            mainContent.style.display = 'flex';
+        }
+
+        function loadAllAccounts() {
+            const accounts = accountSystem.getAllAccounts();
+            accountsGrid.innerHTML = '';
+            
+            if (accounts.length === 0) {
+                accountsInfo.textContent = 'Нет зарегистрированных аккаунтов';
+                return;
+            }
+            
+            accountsInfo.textContent = `Всего аккаунтов: ${accounts.length}`;
+            
+            accounts.forEach(account => {
+                const accountCard = document.createElement('div');
+                accountCard.className = 'account-card';
+                
+                let avatarContent = '';
+                if (account.avatar) {
+                    avatarContent = `style="background-image: url(${account.avatar})"`;
+                } else {
+                    avatarContent = 'style="background-color: #f0f0f0"';
+                }
+                
+                accountCard.innerHTML = `
+                    <div class="account-avatar" ${avatarContent}>
+                        ${account.avatar ? '' : '👤'}
+                    </div>
+                    <div class="account-name">${account.nickname}</div>
+                    <div class="account-email">${account.email}</div>
+                    <div class="account-date">📅 ${formatDate(account.createdAt)}</div>
+                `;
+                
+                accountsGrid.appendChild(accountCard);
+            });
+        }
+
+        // Проверяем, есть ли текущий пользователь при загрузке
+        function checkCurrentUser() {
+            updateProfileButton();
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Загружаем сохраненную тему
+            loadSavedTheme();
+            
+            // Проверяем текущего пользователя
+            checkCurrentUser();
+            
+            // Добавляем обработчики
+            themeToggle.addEventListener('click', toggleTheme);
+            closeLoginModal.addEventListener('click', closeAllModals);
+            closeRegisterModal.addEventListener('click', closeAllModals);
+            closeProfileModal.addEventListener('click', closeAllModals);
+            showRegisterFormBtn.addEventListener('click', openRegisterModal);
+            showLoginFormBtn.addEventListener('click', openLoginModal);
+            developerButton.addEventListener('click', openDeveloperPanel);
+            closeDevPanel.addEventListener('click', closeDeveloperPanel);
+            resetButton.addEventListener('click', resetAllData);
+            openAccountsCenterBtn.addEventListener('click', openAccountsCenter);
+            showAllAccountsBtn.addEventListener('click', loadAllAccounts);
+            backToMainBtn.addEventListener('click', closeAccountsCenter);
+            
+            // Закрытие модальных окон при клике на фон
+            [loginModal, registerModal, profileModal, developerPanel].forEach(modal => {
+                modal.addEventListener('click', function(event) {
+                    if (event.target === modal) {
+                        closeAllModals();
+                    }
+                });
+            });
+            
+            // Закрытие окон по клавише Escape
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    if (accountsCenter.classList.contains('active')) {
+                        closeAccountsCenter();
+                    } else {
+                        closeAllModals();
+                    }
+                }
+            });
+            
+            // Плавное появление страницы
+            setTimeout(function() {
+                document.body.style.opacity = '1';
+            }, 50);
+        });
+
+        // Устанавливаем начальную прозрачность для анимации
+        body.style.opacity = '0';
+        body.style.transition = 'opacity 0.3s';
+        
+        // Консольные сообщения
+        console.log('╔════════════════════════════════════════╗');
+        console.log('║          СИСТЕМА АККАУНТОВ            ║');
+        console.log('╚════════════════════════════════════════╝');
+    </script>
+</body>
+</html>
